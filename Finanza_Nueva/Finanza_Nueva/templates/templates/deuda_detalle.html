@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">{{ titulo|default:"Deudas y deudores" }}</h2>
+        <p class="text-muted mb-0">Gestiona lo que debes y lo que te deben, con fechas de vencimiento y abonos.</p>
+    </div>
+    <a href="{% url 'deuda_crear' %}" class="btn btn-primary">+ Registrar deuda</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Persona</th>
+                    <th>Tipo</th>
+                    <th>Importe original</th>
+                    <th>Saldo pendiente</th>
+                    <th>Vencimiento</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ item.persona }}</div>
+                        {% if item.concepto %}
+                            <div class="small text-muted">{{ item.concepto }}</div>
+                        {% endif %}
+                        {% if item.total_persona_tipo is not None %}
+                            <div class="small text-primary fw-medium">
+                                Total {{ item.persona }} ({{ item.get_tipo_display }}): ${{ item.total_persona_tipo }}
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.get_tipo_display }}</td>
+                    <td>${{ item.importe_original }}</td>
+                    <td class="fw-semibold">${{ item.saldo_pendiente }}</td>
+                    <td>{{ item.fecha_vencimiento|date:"d/m/Y"|default:"—" }}</td>
+                    <td>
+                        {% if item.saldo_pendiente <= 0 %}
+                            <span class="badge bg-success-subtle text-success">Pagada</span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis">Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'deuda_detalle' item.pk %}" class="btn btn-sm btn-outline-secondary">Historial y total</a>
+                        {% if item.saldo_pendiente > 0 %}
+                            <a href="{% url 'deuda_abonar' item.pk %}" class="btn btn-sm btn-outline-primary">Abonar</a>
+                        {% endif %}
+                        <a href="{% url 'deuda_editar' item.pk %}" class="btn btn-sm btn-outline-dark">Editar</a>
+                        <a href="{% url 'deuda_eliminar' item.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No hay deudas registradas todavía.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
